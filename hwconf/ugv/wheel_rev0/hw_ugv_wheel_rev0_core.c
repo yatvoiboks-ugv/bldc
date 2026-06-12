@@ -119,6 +119,11 @@ void hw_init_gpio(void) {
 	palSetPadMode(GPIOC, 2, PAL_MODE_INPUT_ANALOG);
 	palSetPadMode(GPIOC, 3, PAL_MODE_INPUT_ANALOG);
 	palSetPadMode(GPIOC, 4, PAL_MODE_INPUT_ANALOG);
+
+	// Sample the pin-coded module position. Must run before any code that
+	// expands HW_DEFAULT_ID — conf init, parameter registration, libcanard
+	// startup all read it shortly after this.
+	ugv_pin_id_init();
 }
 
 void hw_setup_adc_channels(void) {
