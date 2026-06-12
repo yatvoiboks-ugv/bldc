@@ -17,8 +17,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
     */
 
-#ifndef HW_75_300_MKIV_CORE_H_
-#define HW_75_300_MKIV_CORE_H_
+#ifndef HW_UGV_WHEEL_REV0_CORE_H_
+#define HW_UGV_WHEEL_REV0_CORE_H_
 
 #ifdef HW_UGV_WHEEL_REV0
   #define HW_NAME					"UGV_WHEEL_REV0"
@@ -288,4 +288,35 @@
 bool hw_sample_shutdown_button(void);
 float hw75_300_get_temp(void);
 
-#endif /* HW_75_300_MKIV_CORE_H_ */
+// =========================================================================
+//  UGV pin-coded DroneCAN node ID
+// =========================================================================
+//
+// Each wheel module's connector encodes its position on the platform via
+// 3 GPIO bits. Inside the module the pins are pulled up; the platform
+// slot grounds the bits that should read 0. We read once at startup and
+// derive a DroneCAN node ID.
+//
+//   bit pattern  wheel position  DroneCAN node ID
+//   0b000        front-left      10
+//   0b001        mid-left        11
+//   0b010        rear-left       12
+//   0b100        front-right     20
+//   0b101        mid-right       21
+//   0b110        rear-right      22
+//   any other    invalid -> ESC stays in safe mode, broadcasts an error
+//
+// TODO(rev0): pin assignments below are placeholders for the board file
+// derived from Trampa 75_300_MKIV. When the real PCB is designed, point
+// these at the dedicated connector pads on the wheel module.
+#define UGV_PIN_ID_GPIO         GPIOD
+#define UGV_PIN_ID_PIN_BIT0     3
+#define UGV_PIN_ID_PIN_BIT1     4
+#define UGV_PIN_ID_PIN_BIT2     5
+
+#define UGV_NODE_ID_INVALID     0
+
+void    ugv_pin_id_init(void);
+uint8_t ugv_pin_id_get_node_id(void);
+
+#endif /* HW_UGV_WHEEL_REV0_CORE_H_ */

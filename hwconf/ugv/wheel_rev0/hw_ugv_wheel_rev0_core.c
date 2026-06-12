@@ -290,3 +290,51 @@ float hw75_300_get_temp(void) {
 
 	return res;
 }
+
+// =========================================================================
+//  UGV pin-coded DroneCAN node ID — implementation
+// =========================================================================
+
+// Lookup from the 3-bit GPIO pattern to a DroneCAN node ID.
+// Index = (bit2 << 2) | (bit1 << 1) | bit0. See header for the mapping.
+// 0 means invalid; the ESC remains in safe mode in that case.
+static const uint8_t ugv_pin_id_lookup[8] = {
+	10, // 0b000  front-left
+	11, // 0b001  mid-left
+	12, // 0b010  rear-left
+	UGV_NODE_ID_INVALID, // 0b011  unused
+	20, // 0b100  front-right
+	21, // 0b101  mid-right
+	22, // 0b110  rear-right
+	UGV_NODE_ID_INVALID, // 0b111  all pulled high == disconnected / no platform slot
+};
+
+static uint8_t ugv_cached_node_id = UGV_NODE_ID_INVALID;
+static bool    ugv_pin_id_ready   = false;
+
+void ugv_pin_id_init(void) {
+	// Configure the 3 ID bits as inputs with internal pull-up. The platform
+	// slot pulls bits low through hard wiring; floating pins read as 1.
+	palSetPadMode(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT0, PAL_MODE_INPUT_PULLUP);
+	palSetPadMode(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT1, PAL_MODE_INPUT_PULLUP);
+	palSetPadMode(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT2, PAL_MODE_INPUT_PULLUP);
+
+	// Small settle delay so the pull-ups have time to drive the pins.
+	chThdSleepMilliseconds(2);
+
+	uint8_t pattern =
+		((uint8_t)palReadPad(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT2) << 2) |
+		((uint8_t)palReadPad(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT1) << 1) |
+		((uint8_t)palReadPad(UGV_PIN_ID_GPIO, UGV_PIN_ID_PIN_BIT0));
+
+	ugv_cached_node_id = ugv_pin_id_lookup[pattern & 0x07];
+	ugv_pin_id_ready   = true;
+}
+
+uint8_t ugv_pin_id_get_node_id(void) {
+	// If init was never run, return invalid rather than a stale zero.
+	if (!ugv_pin_id_ready) {
+		return UGV_NODE_ID_INVALID;
+	}
+	return ugv_cached_node_id;
+}
