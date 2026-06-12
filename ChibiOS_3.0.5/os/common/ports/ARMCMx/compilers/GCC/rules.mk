@@ -319,9 +319,9 @@ clean:
 # Include the dependency files, should be the last of the makefile
 #
 ifeq ($(OS),Windows_NT)
-  $(shell cmd /C if not exist "$(DEPPATH)" mkdir "$(DEPPATH)")
+_MKDIR_DEPPATH := $(shell cmd /C if not exist "$(DEPPATH)" mkdir "$(DEPPATH)")
 else
-  $(shell mkdir $(DEPPATH) 2>/dev/null)
+_MKDIR_DEPPATH := $(shell mkdir $(DEPPATH) 2>/dev/null)
 endif
 
 -include $(wildcard $(DEPPATH)/*)
