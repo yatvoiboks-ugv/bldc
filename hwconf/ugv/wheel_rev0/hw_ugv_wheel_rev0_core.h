@@ -319,4 +319,11 @@ float hw75_300_get_temp(void);
 void    ugv_pin_id_init(void);
 uint8_t ugv_pin_id_get_node_id(void);
 
+// Override the firmware-wide default node ID. The VESC stack evaluates
+// HW_DEFAULT_ID at conf init, parameter registration and several other
+// places — by that time ugv_pin_id_init() (called from hw_init_gpio at
+// startup) has already cached the value, so this expansion is cheap and
+// returns the position-correct ID for this wheel module.
+#define HW_DEFAULT_ID           ugv_pin_id_get_node_id()
+
 #endif /* HW_UGV_WHEEL_REV0_CORE_H_ */
