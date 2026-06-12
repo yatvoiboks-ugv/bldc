@@ -17,11 +17,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
     */
 
-#ifndef HW_75_300_MKIV_H_
-#define HW_75_300_MKIV_H_
+#ifndef HW_UGV_WHEEL_REV0_H_
+#define HW_UGV_WHEEL_REV0_H_
 
 #define HW_UGV_WHEEL_REV0
 
 #include "hw_ugv_wheel_rev0_core.h"
 
-#endif /* HW_75_300_MKIV_H_ */
+#endif /* HW_UGV_WHEEL_REV0_H_ */
